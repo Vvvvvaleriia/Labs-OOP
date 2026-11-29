@@ -1,6 +1,6 @@
 import sys
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QAction, QPainter, QColor, QPalette, QMouseEvent, QPen
+from PySide6.QtGui import QAction, QPainter, QColor, QPalette, QMouseEvent, QPen, QCloseEvent
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QToolBar, QMessageBox, QFileDialog
 )
@@ -65,7 +65,10 @@ class DrawingArea(QWidget):
             self.y2 = int(event.position().y())
 
             shape_class = Shape.registry[self.current_shape]
-            self.add_shape(shape_class(self.x1, self.y1, self.x2, self.y2))
+            shape = shape_class(self.x1, self.y1, self.x2, self.y2)
+
+            if shape.is_valid():
+                self.add_shape(shape)
 
             self.drawing = False
             self.update()
@@ -82,7 +85,8 @@ class DrawingArea(QWidget):
             shape.draw(painter)
 
         if self.selected_index is not None and self.selected_index < len(self.editor.shapes):
-            left, top, width, height = self.editor.shapes[self.selected_index].bounds()
+            shape: Shape = self.editor.shapes[self.selected_index]
+            left, top, width, height = shape.bounds()
             painter.setPen(QPen(QColor("red"), 2, Qt.PenStyle.DashLine))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRect(left - 4, top - 4, width + 8, height + 8)
@@ -98,6 +102,7 @@ class DrawingArea(QWidget):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+        
         self.setWindowTitle("Lab5")
         self.resize(800, 600)
 
@@ -193,7 +198,6 @@ class MainWindow(QMainWindow):
 
     def save_file(self):
         path, _ = QFileDialog.getSaveFileName(self, "Зберегти", "shapes.csv", "CSV (*.csv)")
-        ##[path, _]
         if path:
             self.editor.save_csv(path)
 
@@ -205,11 +209,11 @@ class MainWindow(QMainWindow):
     def show_about(self):
         QMessageBox.about(self, "Про програму", "Lab5 - графічний редактор\n")
 
-    def closeEvent(self, event):
+    def closeEvent(self, event: QCloseEvent):
         if self.table is not None:
-            self.table.close()                  
+            self.table.close()  
+        self.editor.unsubscribe(self.drawing_area.update)                    
         event.accept()
-        self.editor.unsubscribe(self.drawing_area.update)
 
     def open_file(self):
         path, _ = QFileDialog.getOpenFileName(self, "Відкрити", "", "CSV (*.csv)")
@@ -221,6 +225,7 @@ class MainWindow(QMainWindow):
         except OSError as err:
           QMessageBox.warning(self, "Помилка", f"Не вдалося відкрити файл:\n{err}") 
           return
+        
         self.drawing_area.set_selected(None) 
 
 if __name__ == "__main__":

@@ -22,9 +22,17 @@ class Shape(ABC):
     def coords(self):
         return self.x1, self.y1, self.x2, self.y2
     
-    def bounds(self):
+    def bounds(self) -> tuple[int, int, int, int]:
         return (min(self.x1, self.x2), min(self.y1, self.y2),
             abs(self.x2 - self.x1), abs(self.y2 - self.y1))
+    
+    def is_valid(self):
+        return True
+    
+    @classmethod
+    def draw_icon(cls, painter: QPainter):
+        painter.setPen(QColor("black"))
+        painter.drawText(0, 0, 32, 32, Qt.AlignmentFlag.AlignCenter, cls.name[:1])
 
     @abstractmethod
     def draw(self, painter: QPainter):
@@ -41,6 +49,12 @@ class Point(Shape):
     def __init__(self, x: int, y: int):
         super().__init__(x, y, x, y)
 
+    @classmethod
+    def draw_icon(cls, painter: QPainter):
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("black"))
+        painter.drawEllipse(QPoint(16, 16), 3, 3)
+
     def draw(self, painter: QPainter):
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor("black"))
@@ -52,6 +66,16 @@ class Point(Shape):
 class Line(Shape):
     name = "Лінія"
 
+    def is_valid(self):
+        dx = self.x2 - self.x1
+        dy = self.y2 - self.y1
+        return dx * dx + dy * dy >= 5 * 5
+
+    @classmethod
+    def draw_icon(cls, painter: QPainter):
+        painter.setPen(QPen(QColor("black"), 2))
+        painter.drawLine(4, 27, 28, 5)
+
     def draw(self, painter: QPainter):
         painter.setPen(QPen(QColor("black"), 3))
         painter.drawLine(self.x1, self.y1, self.x2, self.y2)
@@ -60,6 +84,7 @@ class Line(Shape):
         painter.setPen(QPen(QColor("black"), 3, Qt.PenStyle.DashLine))
         painter.drawLine(self.x1, self.y1, self.x2, self.y2)
 
+    
 class Rectangle(Shape):
     name = "Прямокутник"
 
@@ -76,6 +101,15 @@ class Rectangle(Shape):
     
     def bounds(self):
         return self._geometry()
+    
+    def is_valid(self):
+        return self.x1 != self.x2 and self.y1 != self.y2
+    
+    @classmethod
+    def draw_icon(cls, painter: QPainter):
+        painter.setPen(QPen(QColor("black"), 2))
+        painter.setBrush(QBrush(QColor("#EFB3E5")))
+        painter.drawRect(4, 7, 24, 18)
 
     def draw(self, painter: QPainter):
         left, top, width, height = self._geometry()
@@ -101,6 +135,15 @@ class Ellipse(Shape):
         height = abs(self.y2 - self.y1)
 
         return left, top, width, height
+
+    def is_valid(self):
+        return self.x1 != self.x2 and self.y1 != self.y2
+    
+    @classmethod
+    def draw_icon(cls, painter: QPainter):
+        painter.setPen(QPen(QColor("black"), 2))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawEllipse(4, 7, 24, 18)
 
     def draw(self, painter: QPainter):
         left, top, width, height = self._geometry()
@@ -145,6 +188,17 @@ class LineWithCircles(Shape):
         return (min(self.x1, self.x2) - r, min(self.y1, self.y2) - r,
             abs(self.x2 - self.x1) + 2 * r, abs(self.y2 - self.y1) + 2 * r)
 
+    def is_valid(self):
+        return (self.x1, self.y1) != (self.x2, self.y2)
+    
+    @classmethod
+    def draw_icon(cls, painter: QPainter):
+        painter.setPen(QPen(QColor("black"), 2))
+        painter.drawLine(4, 27, 28, 5)
+        painter.setBrush(Qt.BrushStyle.BDiagPattern)
+        painter.drawEllipse(1, 24, 6, 6)
+        painter.drawEllipse(25, 2, 6, 6)
+
     def draw(self, painter: QPainter):
         self.line.draw(painter)
         self.circle1.draw(painter)
@@ -168,7 +222,6 @@ class Cube(Shape):
         side = (side // 2) * 2
 
         self.valid = side >= 2
-        self._bounds = (x1, y1, 0, 0)
         if not self.valid:
             return
         
@@ -221,11 +274,36 @@ class Cube(Shape):
             Line(left + depth, top + side, left, top + depth + side),             
         ]
 
+    def is_valid(self):
+        return self.valid
+
     def bounds(self):
         return self._bounds
+    
+    @classmethod
+    def draw_icon(cls, painter: QPainter):
+        painter.setPen(QPen(QColor("black"), 2))
+
+        painter.setBrush(QBrush(QColor("#EFB3E5")))
+        painter.drawRect(11, 5, 16, 16)
+
+        painter.setBrush(QBrush(QColor("#F5D0EF")))
+        painter.drawPolygon(QPolygon([
+            QPoint(11, 5), QPoint(27, 5), QPoint(21, 11), QPoint(5, 11),
+        ]))
+
+        painter.setBrush(QBrush(QColor("#D98FCF")))
+        painter.drawPolygon(QPolygon([
+            QPoint(27, 5), QPoint(27, 21), QPoint(21, 27), QPoint(21, 11),
+        ]))
+
+        painter.setBrush(QBrush(QColor("#EFB3E5")))
+        painter.drawRect(5, 11, 16, 16)
 
     def draw(self, painter: QPainter):
-        
+        if not self.valid:
+            return
+
         self.back.draw(painter)
 
         painter.setPen(QPen(QColor("black"), 3))

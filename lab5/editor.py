@@ -8,6 +8,7 @@ class MyEditor:
     def __init__(self):
         if MyEditor._instance is not None:
             raise RuntimeError("Використовуйте MyEditor.get_instance()")
+        
         self.shapes: list[Shape] = []
         self._listeners = []
 
@@ -65,20 +66,21 @@ class MyEditor:
             for row in reader:
                 if len(row) != 5:
                     continue
-
                 name = row[0]
                 shape_class = Shape.registry.get(name)
                 if shape_class is None:
                     continue
-
                 try: 
                     x1, y1, x2, y2 = (int(v) for v in row[1:])
                 except ValueError:
                     continue
                 if shape_class.click_only:
-                    loaded.append(shape_class(x1, y1))
+                    shape = shape_class(x1, y1)
+                    ##loaded.append(shape_class(x1, y1))
                 else: 
-                    loaded.append(shape_class(x1, y1, x2, y2))
+                    shape = shape_class(x1, y1, x2, y2)
+                if shape.is_valid():
+                        loaded.append(shape)
                 if len(loaded) >= self.MAX_SHAPES:
                     break
 

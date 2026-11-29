@@ -10,7 +10,7 @@ class MyTable(QDialog):
 
         self.setWindowTitle("Таблиця графічних об'єктів")
         self.resize(450, 300)
-        
+
         self.table = QTableWidget(0, 5, self)
         self.table.setHorizontalHeaderLabels(["Назва", "x1", "y1", "x2", "y2"])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -37,24 +37,22 @@ class MyTable(QDialog):
         self.on_select = callback
 
     def _selection_changed(self):
-        rows = self.table.selectionModel().selectedRows()
-        self.delete_btn.setEnabled(bool(rows))
+        row = self.table.currentRow()
+        self.delete_btn.setEnabled(row >= 0)
+
         if self.on_select is not None:
-            self.on_select(rows[0].row() if rows else None)
+            self.on_select(row if row >= 0 else None)
 
     def _delete_selected(self):
         row = self.table.currentRow()
+
         if row >= 0:
             self.table.clearSelection()
             self.table.setCurrentCell(-1, -1)
             self.editor.remove_shape(row)
 
-    def keyPressEvent(self, event):
-        if event.key() == Qt.Key.Key_Delete:
-            self._delete_selected()
-            return
-        
-        super().keyPressEvent(event)
+            if self.on_select is not None:
+                self.on_select(None)
 
     def refresh(self):
         selected = self.table.currentRow()
