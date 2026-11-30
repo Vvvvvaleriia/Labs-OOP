@@ -15,7 +15,8 @@ class Shape(ABC):
         self.y2 = y2
 
     def __init_subclass__(cls):
-        ##super().__init_subclass__()
+        super().__init_subclass__()
+        
         if "name" in cls.__dict__:
             Shape.registry[cls.name] = cls
 

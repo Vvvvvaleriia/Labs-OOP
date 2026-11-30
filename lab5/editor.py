@@ -76,7 +76,6 @@ class MyEditor:
                     continue
                 if shape_class.click_only:
                     shape = shape_class(x1, y1)
-                    ##loaded.append(shape_class(x1, y1))
                 else: 
                     shape = shape_class(x1, y1, x2, y2)
                 if shape.is_valid():
