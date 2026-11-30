@@ -284,19 +284,14 @@ class Cube(Shape):
     @classmethod
     def draw_icon(cls, painter: QPainter):
         painter.setPen(QPen(QColor("black"), 2))
-
         painter.setBrush(QBrush(QColor("#EFB3E5")))
         painter.drawRect(11, 5, 16, 16)
 
         painter.setBrush(QBrush(QColor("#F5D0EF")))
-        painter.drawPolygon(QPolygon([
-            QPoint(11, 5), QPoint(27, 5), QPoint(21, 11), QPoint(5, 11),
-        ]))
+        painter.drawPolygon(QPolygon([QPoint(11, 5), QPoint(27, 5), QPoint(21, 11), QPoint(5, 11),]))
 
         painter.setBrush(QBrush(QColor("#D98FCF")))
-        painter.drawPolygon(QPolygon([
-            QPoint(27, 5), QPoint(27, 21), QPoint(21, 27), QPoint(21, 11),
-        ]))
+        painter.drawPolygon(QPolygon([QPoint(27, 5), QPoint(27, 21), QPoint(21, 27), QPoint(21, 11)]))
 
         painter.setBrush(QBrush(QColor("#EFB3E5")))
         painter.drawRect(5, 11, 16, 16)
