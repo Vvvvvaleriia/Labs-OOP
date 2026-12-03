@@ -50,8 +50,6 @@ class DrawingArea(QWidget):
         else:
             self.drawing = True
 
-        self.update()
-
     def mouseMoveEvent(self, event: QMouseEvent):
         if self.drawing:
             self.x2 = int(event.position().x())
@@ -107,6 +105,8 @@ class MainWindow(QMainWindow):
         self.resize(800, 600)
 
         self.editor = MyEditor.get_instance()
+        self.editor.subscribe(self.on_editor_changed)
+
         self.table = None
 
         self.drawing_area = DrawingArea(self)
@@ -171,6 +171,10 @@ class MainWindow(QMainWindow):
 
         self.toolbar_actions["Крапка"].setChecked(True)
 
+    def on_editor_changed(self):
+        if self.table is not None:
+            self.table.refresh()
+
     def select_shape(self, shape_name):
         self.drawing_area.set_shape(shape_name)
 
@@ -181,15 +185,22 @@ class MainWindow(QMainWindow):
 
     def toggle_table(self, checked):
         if checked:
-            self.table = MyTable(self)
+            self.table = MyTable(self.get_table_rows, self)
             self.table.set_select_callback(self.drawing_area.set_selected)
-    
+            self.table.set_delete_callback(self.editor.remove_shape)
+
             self.table.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             self.table.finished.connect(self.on_table_closed)
-
             self.table.show()                  
         elif self.table is not None:
             self.table.close()
+
+    def get_table_rows(self):
+        rows = []
+        for shape in self.editor.shapes:
+            row = [shape.name, *shape.coords()]
+            rows.append(row)
+        return rows
 
     def on_table_closed(self):
         self.table = None
@@ -204,15 +215,16 @@ class MainWindow(QMainWindow):
     def clear_canvas(self):
         self.editor.clear()
         self.drawing_area.set_selected(None)
-        self.drawing_area.update()
 
     def show_about(self):
         QMessageBox.about(self, "Про програму", "Lab5 - графічний редактор\n")
 
     def closeEvent(self, event: QCloseEvent):
         if self.table is not None:
-            self.table.close()  
-        self.editor.unsubscribe(self.drawing_area.update)                    
+            self.table.close() 
+             
+        self.editor.unsubscribe(self.drawing_area.update)  
+        self.editor.unsubscribe(self.on_editor_changed)                 
         event.accept()
 
     def open_file(self):
