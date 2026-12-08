@@ -1,6 +1,5 @@
 import sys
 import os
-import json
 from PySide6.QtWidgets import (QApplication, QMainWindow, QDialog, QFormLayout, QSpinBox, QDoubleSpinBox, QDialogButtonBox, QLabel)
 from PySide6.QtGui import QAction, QCloseEvent
 from PySide6.QtCore import QProcess, QTimer, Qt
