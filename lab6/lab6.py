@@ -5,27 +5,12 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QDialog, QFormLayout, 
 from PySide6.QtGui import QAction, QCloseEvent
 from PySide6.QtCore import QProcess, QTimer, Qt
 from PySide6.QtNetwork import QLocalSocket
+from utils import read_messages, send_message
 
 PROGRAM_FOLDER = os.path.dirname(os.path.abspath(__file__))
 OBJECT_WIDTH = 450
 OBJECT_HEIGHT = 300
 WINDOW_GAP = 20
-
-def send_message(connection: QLocalSocket, message: dict):
-    text = json.dumps(message) + "\n"
-    connection.write(text.encode("utf-8"))
-    connection.flush()
-
-def read_messages(connection: QLocalSocket):
-    messages = []
-
-    while connection.canReadLine():
-        raw_line = connection.readLine()
-        text = bytes(raw_line).decode("utf-8").strip()
-        if text:
-            messages.append(json.loads(text))
-
-    return messages
 
 class ParamsDialog(QDialog):
     def __init__(self, parent=None):

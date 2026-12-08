@@ -1,28 +1,12 @@
 import sys
-import json
 import random
 from PySide6.QtWidgets import QApplication, QMainWindow, QTableWidget, QTableWidgetItem
-from PySide6.QtNetwork import QLocalServer, QLocalSocket
+from PySide6.QtNetwork import QLocalServer
 from PySide6.QtGui import QGuiApplication
+from utils import read_messages, send_message
 
 SERVER_NAME = "lab6_object2"
 COLUMN_COUNT = 5
-
-def send_message(connection: QLocalSocket, message: dict):
-    text = json.dumps(message) + "\n"
-    connection.write(text.encode("utf-8"))
-    connection.flush()
-
-def read_messages(connection: QLocalSocket):
-    messages = []
-
-    while connection.canReadLine():
-        raw_line = connection.readLine()
-        text = bytes(raw_line).decode("utf-8").strip()
-        if text:
-            messages.append(json.loads(text))
-
-    return messages
 
 class Object2(QMainWindow):
     def __init__(self):
